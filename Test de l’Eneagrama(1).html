@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test de l’Eneagrama</title>
+<style>
+:root{--bg:#f3efe6;--surface:#fffdf8;--ink:#23201c;--muted:#6b645a;--line:#cfc6b4;--accent:#2f6f6a;--on:#fffdf8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1916;--surface:#26231f;--ink:#f1ebdf;--muted:#a79f90;--line:#4a443b;--accent:#5fb5ad;--on:#1b1916}}
+:root[data-theme="dark"]{--bg:#1b1916;--surface:#26231f;--ink:#f1ebdf;--muted:#a79f90;--line:#4a443b;--accent:#5fb5ad;--on:#1b1916}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(1.8rem,6vw,2.5rem);margin:0 0 8px;font-weight:600}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:12px 14px}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:0 0 20px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.q{font-size:1.3rem;margin:0 0 20px;min-height:4.5em}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left}
+.nav{margin-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:.9rem}
+.nav button{padding:6px 10px;font-size:.9rem}
+.res h2{margin:0 0 4px;font-size:1.7rem}
+.row{display:grid;grid-template-columns:7.5em 1fr 2.2em;gap:8px;align-items:center;font-size:.92rem;margin:5px 0}
+.track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--muted)}
+.row.top .track i{background:var(--accent)}
+.row.top{font-weight:600}
+.num{text-align:right}
+.note{font-size:.88rem;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Quin eneatipus ets?</h1>
+<div id="app"></div>
+</main>
+<script>
+var TYPES=[
+{n:1,nom:"El Perfeccionista",d:"Busca fer les coses bé i millorar el món. És responsable, ètic i exigent, i el seu crític interior li pot pesar molt."},
+{n:2,nom:"L’Ajudant",d:"Es dedica als altres, és generós i càlid. El seu repte és reconèixer les pròpies necessitats i no donar només per ser volgut."},
+{n:3,nom:"El Triomfador",d:"Té impuls, eficàcia i capacitat d’adaptació. El seu repte és valorar-se per com és i no només pel que aconsegueix."},
+{n:4,nom:"L’Individualista",d:"Sensible, creatiu i autèntic, amb una vida emocional intensa. El seu repte és no quedar-se en el que li falta."},
+{n:5,nom:"L’Investigador",d:"Curiós, observador i independent, necessita entendre i preservar la seva energia. El seu repte és implicar-se més amb les persones."},
+{n:6,nom:"El Lleial",d:"Compromès, previsor i responsable. El seu repte és confiar en el propi criteri i calmar l’ansietat anticipatòria."},
+{n:7,nom:"L’Entusiasta",d:"Optimista, versàtil i ple de projectes. El seu repte és quedar-se amb allò incòmode i aprofundir en comptes de fugir."},
+{n:8,nom:"El Desafiador",d:"Fort, directe i protector, amb ganes de controlar el seu entorn. El seu repte és mostrar vulnerabilitat."},
+{n:9,nom:"El Pacificador",d:"Tranquil, conciliador i receptiu. El seu repte és ocupar el seu lloc, saber què vol i actuar."}];
+var S=[
+"Em costa deixar passar un error, el meu o el dels altres.",
+"Em surt de manera natural adonar-me del que necessiten els altres.",
+"Em motiva molt aconseguir objectius i que se’m reconegui.",
+"Sovint sento que em falta alguna cosa que els altres sí tenen.",
+"Necessito molt de temps sol per recarregar energia.",
+"Penso sovint en què podria sortir malament.",
+"Tinc sempre molts plans i m’avorreixo de seguida.",
+"Dic el que penso i m’implico de ple en els conflictes.",
+"Prefereixo evitar els conflictes per mantenir la pau.",
+"Tinc una veu interior que em critica quan no ho faig bé.",
+"M’agrada sentir-me necessari per les persones que estimo.",
+"M’adapto fàcilment al que s’espera de mi en cada context.",
+"Per a mi és molt important ser autèntic i diferent.",
+"Prefereixo observar i entendre abans d’implicar-me.",
+"Dubto de l’autoritat i, alhora, busco algú de confiança.",
+"Davant d’un problema, tendeixo a veure’n el costat positiu.",
+"Protegeixo els qui m’importen i no suporto les injustícies.",
+"Sovint m’adapto als altres i em costa saber què vull.",
+"Crec que les coses s’han de fer de la manera correcta.",
+"Em costa dir que no quan algú em demana ajuda.",
+"Em costa aturar-me si no estic sent productiu.",
+"Visc les emocions amb molta intensitat i les valoro.",
+"Gestiono amb compte el meu temps i la meva energia.",
+"La lleialtat i el compromís són fonamentals per a mi.",
+"Evito quedar-me atrapat en emocions doloroses.",
+"No m’agrada sentir que algú em controla.",
+"Em costa començar o prioritzar, i tendeixo a ajornar."];
+var L=["Gens d’acord","Poc d’acord","Neutral","D’acord","Totalment d’acord"];
+var ans=[],i=0,app=document.getElementById("app");
+function start(){ans=[];i=0;app.innerHTML='<div class="card"><p>Són 27 afirmacions. Respon amb sinceritat segons com ets habitualment, no com voldries ser. Tarda uns 5 minuts.</p><button class="primary" id="go">Comença el test</button></div>';
+document.getElementById("go").onclick=ask}
+function ask(){
+var h='<div class="card"><div class="bar"><i style="width:'+(i/S.length*100)+'%"></i></div>'+
+'<p class="muted">Afirmació '+(i+1)+' de '+S.length+'</p><p class="q">'+S[i]+'</p><div class="opts">';
+L.forEach(function(t,k){h+='<button data-v="'+(k+1)+'">'+t+'</button>'});
+h+='</div><div class="nav"><button id="back"'+(i===0?' disabled':'')+'>Enrere</button></div></div>';
+app.innerHTML=h;
+app.querySelectorAll(".opts button").forEach(function(b){b.onclick=function(){ans[i]=+b.dataset.v;i++;i<S.length?ask():done()}});
+document.getElementById("back").onclick=function(){if(i>0){i--;ask()}}}
+function done(){
+var sc=[0,0,0,0,0,0,0,0,0];
+ans.forEach(function(v,k){sc[k%9]+=v});
+var order=sc.map(function(s,k){return[s,k]}).sort(function(a,b){return b[0]-a[0]});
+var top=order[0][1],t=TYPES[top];
+var lw=(top+8)%9,rw=(top+1)%9,wing=sc[lw]>=sc[rw]?lw:rw;
+var h='<div class="card res"><p class="muted">El teu resultat més probable</p><h2>Tipus '+t.n+': '+t.nom+'</h2><p>'+t.d+'</p>'+
+'<p>Possible ala: <b>'+t.n+'w'+TYPES[wing].n+'</b> ('+TYPES[wing].nom+').</p><div>';
+order.forEach(function(o,r){var p=Math.round((o[0]-3)/12*100);
+h+='<div class="row'+(r===0?' top':'')+'"><span>Tipus '+TYPES[o[1]].n+'</span><span class="track"><i style="width:'+p+'%"></i></span><span class="num">'+p+'</span></div>'});
+h+='</div><p class="note">Els números són una puntuació de 0 a 100 per tipus. Si dos tipus van molt igualats, llegeix la descripció de tots dos i fixa’t amb quina motivació et reconeixes més. Aquest test és orientatiu i no és una diagnosi.</p>'+
+'<button class="primary" id="again">Repeteix el test</button></div>';
+app.innerHTML=h;document.getElementById("again").onclick=start}
+start();
+</script>
+</body>
+</html>
